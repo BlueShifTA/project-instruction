@@ -58,6 +58,7 @@ For coding rules enforced in this repo, see the root [CLAUDE.md](../CLAUDE.md).
 | Slow code reviews | `templates/5-code-review-standards.md` | 2 hours |
 | Team not aligned | `templates/8-communication-decision-making.md` | 1 week |
 | Code quality issues | `guides/PHASE_5_AUTO_QUALITY.md` | 2 days |
+| Starting a Swift / iOS app | `reference/SWIFT_STYLE.md` | 30 min |
 | Security gaps | `reference/SECURITY_PATTERNS.md` | 4 hours |
 | Bad architecture decisions | `profiles/[your-name]/DECISIONS.md` + `reference/AGENTIC_AI_ARCHITECTURES.md` | 3 days |
 
