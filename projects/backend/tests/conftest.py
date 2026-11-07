@@ -1,11 +1,11 @@
 """Shared pytest fixtures for backend tests."""
 
-from collections.abc import AsyncGenerator
+import collections.abc as cabc
 
 import httpx2
 import pytest
 
-from package.main import app
+import package.main as pm
 
 # ──────────────────────────────────────────────────────────────
 # HTTP Client Fixtures
@@ -13,9 +13,9 @@ from package.main import app
 
 
 @pytest.fixture
-async def client() -> AsyncGenerator[httpx2.AsyncClient]:
+async def client() -> cabc.AsyncGenerator[httpx2.AsyncClient]:
     """Provide an AsyncClient for testing the FastAPI app."""
-    transport = httpx2.ASGITransport(app=app)
+    transport = httpx2.ASGITransport(app=pm.app)
     async with httpx2.AsyncClient(transport=transport, base_url="http://test") as ac:
         yield ac
 

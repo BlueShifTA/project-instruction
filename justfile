@@ -31,7 +31,7 @@ generate-frontend-types:
   cd projects/frontend && pnpm run api
 
 [group('test')]
-test: test-backend test-frontend
+test: test-backend test-frontend test-devops
 
 [group('test')]
 test-backend *args:
@@ -40,6 +40,11 @@ test-backend *args:
 [group('test')]
 test-frontend:
   cd projects/frontend && pnpm run test
+
+[doc("Tests for the custom lint checks in devops/")]
+[group('test')]
+test-devops:
+  uv run pytest devops -p no:cacheprovider --no-cov -q
 
 [doc("Whole-repo pre-commit run: format, lint, typecheck, custom checks")]
 [group('lint')]

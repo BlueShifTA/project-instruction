@@ -65,6 +65,12 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
+      - id: module-imports-only
+        name: module-imports-only
+        entry: bash -c 'uv run python devops/check_import_style.py'
+        language: system
+        pass_filenames: false
+        always_run: true
       - id: no-sys-path-mutation
         name: no-sys-path-mutation
         entry: bash -c 'uv run python devops/check_no_sys_path_mutation.py'
@@ -83,3 +89,23 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
+
+      # Swift (iOS / macOS projects). swift-format ships with the Swift toolchain
+      # (Xcode 16+), so nothing to install. Hooks only fire on .swift files, so a
+      # project without Swift skips them. Rules: instruction/reference/SWIFT_STYLE.md
+      - id: swift-format
+        name: swift-format (format in place)
+        entry: swift format format --in-place --configuration .swift-format
+        language: system
+        files: \.swift$
+      - id: swift-format-lint
+        name: swift-format lint --strict
+        entry: swift format lint --strict --configuration .swift-format
+        language: system
+        files: \.swift$
+      - id: swift-bans
+        name: swift-bans (print, ObservableObject, DispatchQueue, ...)
+        entry: bash -c 'uv run python devops/check_swift_bans.py'
+        language: system
+        pass_filenames: false
+        files: \.swift$
