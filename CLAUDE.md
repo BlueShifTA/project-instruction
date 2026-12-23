@@ -12,6 +12,8 @@ Before anything on a dev laptop: verify RTK is active (`rtk --version && rtk gai
 - `docs/` — Sphinx docs; `instruction/` — role templates, coding profiles, guides, reference rules
 - `justfile` — all automation; `.github/workflows/ci.yml` — CI
 - Every GitHub Actions job sets `timeout-minutes: 20`; every CI workflow sets `concurrency` with `cancel-in-progress: true`, so a new push stops the old run. Exception: the Pages deploy is never cancelled midway.
+- CI runners: GitHub Linux by default. `just ci-self-hosted <label>` moves the job to Arm's own machine (for example the Orin) when GitHub minutes are used up; `just ci-github` moves it back. The runner must be registered for that repository first. Private repositories only: a pull request could run code on the machine.
+- Apple apps: build, test and upload to TestFlight in Xcode Cloud (25 hours a month in the Apple membership, never buy a plan), not on GitHub macOS runners (about ten times the minutes). Rules: [instruction/reference/APPLE_CI.md](instruction/reference/APPLE_CI.md).
 
 ## Build / Run / Dev
 

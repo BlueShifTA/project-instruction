@@ -58,6 +58,17 @@ typecheck:
   uv run pyright projects/backend/package
   cd projects/frontend && pnpm run typecheck
 
+[doc("Run the CI job on a self-hosted runner, for example when GitHub minutes are used up")]
+[group('ci')]
+ci-self-hosted label:
+  gh variable set CI_RUNNER --body {{label}}
+  gh api repos/{owner}/{repo}/actions/runners --jq '.runners[] | "\(.name): \(.status)"'
+
+[doc("Run the CI job on GitHub's own machines again")]
+[group('ci')]
+ci-github:
+  gh variable delete CI_RUNNER
+
 [doc("The CI pipeline (GitHub Actions runs exactly this): pre-commit gate + tests + frontend build")]
 [group('test')]
 run-ci:

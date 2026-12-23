@@ -15,7 +15,8 @@ concurrency:
 jobs:
   ci:
     name: CI (just run-ci)
-    runs-on: ubuntu-latest
+    # CI_RUNNER is a repository variable: `just ci-self-hosted <label>` sets it, `just ci-github` clears it.
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 20
     steps:
       - name: Checkout code

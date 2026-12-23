@@ -165,6 +165,7 @@ instruction/
 └── reference/                     # Checklists & standards
     ├── CODING_PRINCIPLES.md
     ├── PYTHON_STYLE.md
+    ├── APPLE_CI.md
     ├── SOLID_PRINCIPLES.md
     ├── FASTAPI_PATTERNS.md
     ├── REFACTOR_AND_TESTING.md
