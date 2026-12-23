@@ -11,6 +11,7 @@ Before anything on a dev laptop: verify RTK is active (`rtk --version && rtk gai
 - `devops/` — pre-commit config, bootstrap/cleanup scripts, custom lint checks, CI Docker
 - `docs/` — Sphinx docs; `instruction/` — role templates, coding profiles, guides, reference rules
 - `justfile` — all automation; `.github/workflows/ci.yml` — CI
+- Every GitHub Actions job sets `timeout-minutes: 20`; every CI workflow sets `concurrency` with `cancel-in-progress: true`, so a new push stops the old run. Exception: the Pages deploy is never cancelled midway.
 
 ## Build / Run / Dev
 
