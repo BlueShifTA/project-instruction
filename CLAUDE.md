@@ -77,6 +77,20 @@ Every change: **Red → Green → Refactor**. Never write implementation before 
 5. **Refactor** — clean up while tests stay green
 6. **Validate** — `just lint && just typecheck && just test` before every commit
 
+## Loop work
+
+Every loop uses the four agents in `.claude/agents`, all on Sonnet. No general agents, and the main session does not do their work:
+
+1. The main session plans, splits the plan into steps, hands them out, runs the checks and commits. It writes only one-line changes and docs itself.
+2. `test-writer` writes the failing functional test. A step that changes no behaviour needs none.
+3. `architect` writes the code until that test passes. It never changes the test. A refactor the step needs comes first, as a commit of its own.
+4. `reviewer` reviews the new commits after the checks pass and before the push, and again after every round of fixes, until it answers `clean`.
+5. `code-fixer` fixes the findings, one agent per group of files. A one-line fix needs no agent.
+
+- Two agents never share a file. Agents that run tests go one after the other.
+- The main session reads each agent's diff before the commit. An agent's "done" is not proof; the checks are. Read the pass and fail counts, not only the exit code.
+- The final report names each agent and how often it ran. A skipped agent needs a reason.
+
 ## Coding Style — Python
 
 Full rules: [instruction/reference/PYTHON_STYLE.md](instruction/reference/PYTHON_STYLE.md). Enforced summary:
@@ -208,4 +222,4 @@ These thoughts mean STOP — fix the root cause instead:
 
 ## Instructional Documentation
 
-`instruction/README.md` is the navigation entrypoint: role templates (`templates/`), coding profiles (`profiles/`), workflow guides (`guides/`), and reference rules (`reference/` — security patterns, audit checklists, agentic architectures, and the style/testing references linked above). `instruction/profiles/surapat/` is an example profile — replace or delete after bootstrapping.
+`instruction/README.md` is the navigation entrypoint: role templates (`templates/`), coding profiles (`profiles/`), workflow guides (`guides/`), and reference rules (`reference/` — security patterns, audit checklists, agentic architectures, and the style/testing references linked above). `instruction/profiles/surapat/` is an example profile — replace or delete after bootstrapping. Keep `instruction/` generic: personal or domain-specific content goes in `instruction/profiles/<name>/`. When a coding rule here changes, update the code in `projects/` that shows it.

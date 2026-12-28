@@ -102,5 +102,5 @@ Produce a summary report:
 - **Zero file overlap** between parallel agents is mandatory — violations cause merge conflicts
 - **Always run verification** after fixes — never skip Phase 4
 - **P0 in final review triggers re-fix** — the cycle does not complete with P0s outstanding
-- **Do not modify test files** unless the issue is specifically about broken tests
+- **Tests belong to the workstream of the code they cover**: a fix extends or adds the test for its bug, and never weakens an assertion
 - **Preserve existing code style** — match indentation, naming conventions, import patterns
