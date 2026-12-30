@@ -15,8 +15,8 @@ Same-directory imports that pull in a *class* must come from a private module
 happens to hold it is not.
 
 Also banned: circular imports between files, found in the import graph that
-``ruff analyze graph`` produces. The graph has no edge from a module to its
-parent package ``__init__.py``, so a cycle that needs one is not reported.
+``ruff analyze graph`` produces. The graph has no edge for the
+implicit import of a parent package, so a cycle that needs one is not reported.
 
 See instruction/reference/PYTHON_STYLE.md for the full rationale.
 """

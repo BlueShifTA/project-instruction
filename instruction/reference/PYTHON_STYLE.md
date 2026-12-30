@@ -69,7 +69,7 @@ All imports must be at the top of the file. Never import inside functions, metho
 
 ## No circular imports
 
-Two modules must never import each other, directly or through a chain. The `module-imports-only` hook follows the import graph and fails on every cycle. Fix a cycle by moving the shared code into a leaf module that both sides import.
+Two modules must never import each other, directly or through a chain. The `module-imports-only` hook follows the import graph and fails on every cycle between explicit imports. Fix a cycle by moving the shared code into a leaf module that both sides import.
 
 ## Function size
 

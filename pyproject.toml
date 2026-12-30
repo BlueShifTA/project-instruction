@@ -96,9 +96,6 @@ docstring-code-format = true
 [tool.ty.src]
 include = ["projects/backend", "devops"]
 
-[tool.ty.environment]
-root = ["projects/backend", "."]
-
 [tool.ty.rules]
 missing-type-argument = "error"
 unsound-return = "error"
