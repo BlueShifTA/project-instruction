@@ -70,6 +70,11 @@ def _function_with_statements(count: int) -> str:
             3,
             id="aliased-type-checking",
         ),
+        pytest.param(
+            "import typing_extensions as te\n\nif te.TYPE_CHECKING:\n    pass\n",
+            3,
+            id="typing-extensions",
+        ),
         pytest.param('import sys\n\nsys.path.insert(0, "x")\n', 3, id="path-insert"),
         pytest.param('import sys\n\nsys.path.append("x")\n', 3, id="path-append"),
         pytest.param('import sys\n\nsys.path.extend(["x"])\n', 3, id="path-extend"),

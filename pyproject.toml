@@ -85,6 +85,7 @@ ban-relative-imports = "parents"
 "sys.path".msg = "Do not mutate sys.path in source: install the package (editable) or set PYTHONPATH in tooling."
 "__future__.annotations".msg = "Python 3.14 is the baseline: drop the import and use native syntax (list[str] | None)."
 "typing.TYPE_CHECKING".msg = "TYPE_CHECKING hides import cycles: move shared types to a leaf module both sides import."
+"typing_extensions.TYPE_CHECKING".msg = "TYPE_CHECKING hides import cycles: move shared types to a leaf module both sides import."
 
 [tool.ruff.format]
 quote-style = "double"

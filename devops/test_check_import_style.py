@@ -187,3 +187,10 @@ def test_shared_dependency_without_cycle_is_accepted(tmp_path: pathlib.Path) -> 
 
     assert result.returncode == 0, result.stdout
     assert result.stdout.strip() == ""
+
+
+def test_tree_without_python_files_reports_nothing(tmp_path: pathlib.Path) -> None:
+    result = _run(tmp_path)
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == ""

@@ -15,7 +15,8 @@ Same-directory imports that pull in a *class* must come from a private module
 happens to hold it is not.
 
 Also banned: circular imports between files, found in the import graph that
-``ruff analyze graph`` produces.
+``ruff analyze graph`` produces. The graph has no edge from a module to its
+parent package ``__init__.py``, so a cycle that needs one is not reported.
 
 See instruction/reference/PYTHON_STYLE.md for the full rationale.
 """
@@ -162,7 +163,7 @@ def _import_graph(root: pathlib.Path) -> dict[str, list[str]]:
     )
     if result.returncode != 0:
         raise RuntimeError(f"ruff analyze graph failed:\n{result.stderr}")
-    graph: dict[str, list[str]] = json.loads(result.stdout)
+    graph: dict[str, list[str]] = json.loads(result.stdout or "{}")  # no files: no output
     return graph
 
 
