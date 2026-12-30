@@ -6,7 +6,7 @@ Single source of truth for starting new projects with selected agents and projec
 
 - **Runnable template:** FastAPI backend + Next.js frontend with CI, pre-commit, and dev tooling
 - **Instructional docs:** Role-based templates, coding profiles, workflow guides, and reference materials (`instruction/`)
-- **Unified coding rules:** `CLAUDE.md` as the enforced-rules entrypoint, with detailed references in `instruction/reference/`
+- **Unified coding rules:** `CLAUDE.md` as the enforced-rules entrypoint, with detailed references in `instruction/reference/` (Python, frontend, and Swift: `SWIFT_STYLE.md`, repo-root `.swift-format`, `swift-bans` hook)
 
 ## Project Structure
 
@@ -50,7 +50,7 @@ All automation via `just` — run `just --list` for the full set.
 |---------|-------------|
 | `just install` | Install Python + Node + pre-commit |
 | `just run-backend` / `just run-frontend` | Dev servers |
-| `just test` | Backend (pytest) + frontend (vitest) tests |
+| `just test` | Backend (pytest) + frontend (vitest) + devops check-script tests |
 | `just lint` | Whole-repo pre-commit run (format, lint, typecheck, custom checks) |
 | `just format` | Auto-fix formatting (ruff + prettier + eslint) |
 | `just typecheck` | mypy + pyright + tsc |
