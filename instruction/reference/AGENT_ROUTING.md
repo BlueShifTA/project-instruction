@@ -10,7 +10,7 @@ How work is divided between Claude (primary agent), Codex (secondary agent), and
 
 | Task type | Agent | Notes |
 |-----------|-------|-------|
-| Adversarial review, code critique, design challenges | **Codex** | Always use Codex for reviews/critiques |
+| Adversarial review, code critique, design challenges | **Codex** | Always use Codex for reviews/critiques, except the `reviewer` agent in loop work |
 | Simple/small features, minor fixes, isolated tasks | **Codex** | 1–2 files, clear scope |
 | Dev-cycle Phase 1 (audit) and Phase 6 (critic) | **Codex** | Review stages only |
 | Multi-file architecture, complex features (>3 files) | **Claude** | Cross-cutting concerns |
@@ -92,12 +92,17 @@ Local skills live in `.claude/skills/<name>/SKILL.md`; local agents in `.claude/
 
 | Agent | Purpose |
 |-------|---------|
-| `code-fixer` | Fix one disjoint workstream from a dev-cycle audit — edits only its assigned files. |
-| `template-maintainer` | Maintain the template scaffold (bootstrap, cleanup, docs sync). |
+| `test-writer` | Write the failing functional test for one plan step, before the code. Edits only tests. |
+| `architect` | Write the code for one plan step until that test passes. Never edits the test. |
+| `reviewer` | Review the new commits, read-only, before a push and after every round of fixes. |
+| `code-fixer` | Fix one group of findings from `reviewer` or a dev-cycle audit. Edits only its assigned files. |
+
+Loop work uses all four in this order; the rules are in `CLAUDE.md`, section "Loop work".
 
 ### Routing shortcuts
 
 - **Bug fix** → write failing test → fix → `/verify` → `/karpathy-check` (triage drift)
+- **Approved plan with several steps** → loop work: `test-writer` → `architect` → checks → `reviewer` → `code-fixer`
 - **New feature** → TDD → `/verify` → `/format-code` → `/ci`
 - **Cleanup sweep** → `/simplify` (already chains `/format-code` + `/verify`)
 - **Before PR** → `/ci`

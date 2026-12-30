@@ -239,7 +239,7 @@ Iterations: 15
 
 **Step 5.5:** Auto-fix errors with Autoresearch:fix (15 min)
 ```bash
-/autoresearch:fix --target "pytest && ruff && mypy"
+/autoresearch:fix --target "pytest && ruff && ty check"
 Iterations: unlimited (stops at 0 errors)
 ```
 

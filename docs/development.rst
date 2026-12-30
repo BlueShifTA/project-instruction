@@ -50,8 +50,7 @@ Backend quality commands are also available directly:
 
 * ``uv run ruff check projects/backend``
 * ``uv run ruff format projects/backend``
-* ``PYTHONPATH=projects/backend uv run mypy projects/backend/package``
-* ``uv run pyright projects/backend/package``
+* ``uv run ty check``
 
 Frontend Development
 --------------------
@@ -106,11 +105,10 @@ Pre-commit config: ``devops/.pre-commit-config.yaml``
 
 Current local hooks include checks for:
 
-* Ruff lint/format (backend)
-* Mypy + Pyright (backend)
+* Ruff lint/format, including the sys.path, ``__future__`` and ``TYPE_CHECKING`` bans
+* ty type check (backend + devops)
 * Prettier + ESLint (frontend)
-* sys.path mutation guard script
-* Import-style guard script (module imports only, no ``from X import Y``)
+* Import-style guard script (module imports only, no ``from X import Y``, no circular imports)
 
 Install hooks::
 

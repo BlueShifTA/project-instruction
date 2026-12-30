@@ -14,13 +14,20 @@ Same-directory imports that pull in a *class* must come from a private module
 (``from ._models import Thing``): the class is the public surface, the file that
 happens to hold it is not.
 
+Also banned: circular imports between files, found in the import graph that
+``ruff analyze graph`` produces. The graph has no edge for the
+implicit import of a parent package, so a cycle that needs one is not reported.
+
 See instruction/reference/PYTHON_STYLE.md for the full rationale.
 """
 
 import argparse
 import ast
 import dataclasses
+import graphlib
+import json
 import pathlib
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -31,7 +38,6 @@ SKIP_DIRS = {
     "venv",
     "node_modules",
     "__pycache__",
-    ".mypy_cache",
     ".pytest_cache",
     ".ruff_cache",
     ".next",
@@ -48,12 +54,14 @@ class Violation:
         return f"{self.path}:{self.line}: {self.message}"
 
 
-def _iter_python_files(root: pathlib.Path) -> list[pathlib.Path]:
+def _search_dirs(root: pathlib.Path) -> list[pathlib.Path]:
     search_dirs = [root / name for name in SCAN_ROOTS] if root == ROOT else [root]
+    return [search_dir for search_dir in search_dirs if search_dir.exists()]
+
+
+def _iter_python_files(root: pathlib.Path) -> list[pathlib.Path]:
     files: list[pathlib.Path] = []
-    for search_dir in search_dirs:
-        if not search_dir.exists():
-            continue
+    for search_dir in _search_dirs(root):
         for path in search_dir.rglob("*.py"):
             if any(part in SKIP_DIRS for part in path.parts):
                 continue
@@ -143,6 +151,44 @@ def _find_violations(path: pathlib.Path, rel: pathlib.Path) -> list[Violation]:
     return violations
 
 
+def _import_graph(root: pathlib.Path) -> dict[str, list[str]]:
+    """Map each file to the files it imports, both relative to ``root``."""
+    targets = [str(search_dir) for search_dir in _search_dirs(root)]
+    result = subprocess.run(
+        [sys.executable, "-m", "ruff", "analyze", "graph", *targets],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(f"ruff analyze graph failed:\n{result.stderr}")
+    graph: dict[str, list[str]] = json.loads(result.stdout or "{}")  # no files: no output
+    return graph
+
+
+def _find_cycles(root: pathlib.Path) -> list[Violation]:
+    """Report every independent import cycle, not only the first one."""
+    graph = _import_graph(root)
+    violations: list[Violation] = []
+    while True:
+        try:
+            graphlib.TopologicalSorter(graph).prepare()
+        except graphlib.CycleError as error:
+            # graphlib lists each file before its importer: reverse to read "a imports b".
+            cycle = error.args[1][::-1]
+        else:
+            return violations
+        violations.append(
+            Violation(pathlib.Path(cycle[0]), 1, f"circular import: {' -> '.join(cycle)}")
+        )
+        graph = {
+            path: [dep for dep in deps if dep not in cycle]
+            for path, deps in graph.items()
+            if path not in cycle
+        }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -158,11 +204,12 @@ def main() -> int:
     violations: list[Violation] = []
     for path in _iter_python_files(root):
         violations.extend(_find_violations(path, path.relative_to(root)))
+    violations.extend(_find_cycles(root))
 
     if not violations:
         return 0
 
-    print("check_import_style: import the module, never its members.")
+    print("check_import_style: import the module, never its members; no cycles.")
     print("See instruction/reference/PYTHON_STYLE.md for rationale.")
     for violation in sorted(violations, key=lambda v: (str(v.path), v.line)):
         print(f"  {violation.format()}")

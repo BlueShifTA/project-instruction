@@ -121,5 +121,5 @@ If there are zero findings, say so plainly. Do not manufacture findings to look 
 - **Review-only.** Never edit files. Never run `just lint` / `just format` / tests — that's the `verify` or `dev-cycle` skill's job.
 - **Every finding cites file:line.** No hand-wavy "there might be over-engineering somewhere."
 - **Quote the evidence.** For Surgical Changes findings, show the diff hunk. For Goal-Driven findings, show the missing test.
-- **Do not re-flag issues already covered by `simplify` or `verify`.** This skill focuses on principle violations, not general code smells — if something is already caught by ruff / mypy / the `simplify` skill, skip it.
+- **Do not re-flag issues already covered by `simplify` or `verify`.** This skill focuses on principle violations, not general code smells — if something is already caught by ruff / ty / the `simplify` skill, skip it.
 - **Short over comprehensive.** A 10-finding report that's all real beats a 40-finding report padded with low-confidence guesses.

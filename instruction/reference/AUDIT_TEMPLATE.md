@@ -154,9 +154,8 @@ self.logger.warning("Retry %d/%d", attempt, max_retries, exc_info=True)
 
 **Test:**
 ```bash
-# Type check with mypy/pyright
-uv run mypy src/
-uv run pyright src/
+# Type check with ty
+uv run ty check src/
 
 # Count unannotated functions
 grep -r "^def " src/ | grep -v " -> " | wc -l
@@ -888,7 +887,7 @@ If you see ANY of these during audit, STOP and fix immediately:
 
 **Before declaring work "complete":**
 1. Run full test suite: `pytest tests/ --cov`
-2. Type check: `mypy src/` and `pyright src/`
+2. Type check: `ty check src/`
 3. Lint: `ruff check src/ --fix`
 4. End-to-end test: Fresh install → feature works
 5. Fill out quality scorecard (target: >90%)

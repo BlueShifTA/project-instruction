@@ -14,7 +14,7 @@ install:
 [doc("Delete local dev artifacts (deps, build outputs, tool caches). Restore with just install")]
 [group('install')]
 clean:
-  rm -rf .venv .mypy_cache .ruff_cache .pytest_cache .coverage htmlcov .pnpm-store
+  rm -rf .venv .ruff_cache .pytest_cache .coverage htmlcov .pnpm-store
   rm -rf projects/frontend/node_modules projects/frontend/.next projects/frontend/coverage projects/frontend/tsconfig.tsbuildinfo
 
 [group('run')]
@@ -31,7 +31,7 @@ generate-frontend-types:
   cd projects/frontend && pnpm run api
 
 [group('test')]
-test: test-backend test-frontend
+test: test-backend test-frontend test-devops
 
 [group('test')]
 test-backend *args:
@@ -40,6 +40,11 @@ test-backend *args:
 [group('test')]
 test-frontend:
   cd projects/frontend && pnpm run test
+
+[doc("Tests for the custom lint checks in devops/")]
+[group('test')]
+test-devops:
+  uv run pytest devops -p no:cacheprovider --no-cov -q
 
 [doc("Whole-repo pre-commit run: format, lint, typecheck, custom checks")]
 [group('lint')]
@@ -54,8 +59,7 @@ format:
 
 [group('lint')]
 typecheck:
-  PYTHONPATH=projects/backend uv run mypy projects/backend/package
-  uv run pyright projects/backend/package
+  uv run ty check
   cd projects/frontend && pnpm run typecheck
 
 [doc("The CI pipeline (GitHub Actions runs exactly this): pre-commit gate + tests + frontend build")]

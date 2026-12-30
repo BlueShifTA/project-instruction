@@ -21,11 +21,11 @@ All commands via `just` — `just --list`. Install: `just install`. Delete deps/
 | ---- | ------- |
 | Backend (http://127.0.0.1:8000) | `just run-backend` |
 | Frontend (http://localhost:3000) | `just run-frontend` |
-| Tests (backend + frontend, both mandatory) | `just test` |
+| Tests (backend + frontend + devops checks, all mandatory) | `just test` |
 | Single backend test | `just test-backend -k <test>` |
 | Format (ruff + prettier + eslint --fix) | `just format` |
 | Lint everything (whole-repo pre-commit) | `just lint` |
-| Typecheck (mypy + pyright + tsc) | `just typecheck` |
+| Typecheck (ty + tsc) | `just typecheck` |
 | Mirror GitHub CI locally | `just run-ci` |
 | Regenerate frontend API client (backend must run) | `just generate-frontend-types` |
 | Tag + push release (empty = auto patch bump) | `just create-version [X.Y.Z]` |
@@ -78,12 +78,26 @@ Every change: **Red → Green → Refactor**. Never write implementation before 
 5. **Refactor** — clean up while tests stay green
 6. **Validate** — `just lint && just typecheck && just test` before every commit
 
+## Loop work
+
+Every loop uses the four agents in `.claude/agents`, all on Sonnet. No general agents, and the main session does not do their work:
+
+1. The main session plans, splits the plan into steps, hands them out, runs the checks and commits. It writes only one-line changes and docs itself.
+2. `test-writer` writes the failing functional test. A step that changes no behaviour needs none.
+3. `architect` writes the code until that test passes. It never changes the test. A refactor the step needs comes first, as a commit of its own.
+4. `reviewer` reviews the new commits after the checks pass and before the push, and again after every round of fixes, until it answers `clean`.
+5. `code-fixer` fixes the findings, one agent per group of files. A one-line fix needs no agent.
+
+- Two agents never share a file. Agents that run tests go one after the other.
+- The main session reads each agent's diff before the commit. An agent's "done" is not proof; the checks are. Read the pass and fail counts, not only the exit code.
+- The final report names each agent and how often it ran. A skipped agent needs a reason.
+
 ## Coding Style — Python
 
 Full rules: [instruction/reference/PYTHON_STYLE.md](instruction/reference/PYTHON_STYLE.md). Enforced summary:
 
 - `snake_case` functions/vars, `PascalCase` classes, `CONSTANT_CASE` module constants, `_private` prefix for internal.
-- All imports at module top. No lazy/wildcard imports, no `from __future__ import annotations`, no `if TYPE_CHECKING:` blocks (all three hook-enforced). Module imports for **everything** — stdlib, third-party, own packages (`import typing`, `import fastapi`, `import collections.abc as cabc`, `import package.domain.models as pdm`, `import pandas as pd`) — never `from X import Y`; the only exception is relative imports within the same directory (`from .example import router`); no `from ..`. Hook-enforced by `module-imports-only`.
+- All imports at module top. No lazy/wildcard imports, no `from __future__ import annotations`, no `if TYPE_CHECKING:` blocks (all three hook-enforced). Module imports for **everything** — stdlib, third-party, own packages (`import typing`, `import fastapi`, `import collections.abc as cabc`, `import package.domain.models as pdm`, `import pandas as pd`) — never `from X import Y`; the only exception is relative imports within the same directory (`from .example import router`); no `from ..`. Hook-enforced by `module-imports-only`, which also rejects circular imports.
 - Same-directory imports that pull in a **class** come from a private module: `from ._models import ExampleEchoRequest`, not `from .models import …`. The class is the public surface, not the file holding it. Modules exporting functions/objects (`from .main import app, create_app`) keep plain names.
 - Type-annotate every `__init__` parameter and attribute; return `-> None`. No `Any` unless justified.
 - `@dataclass` for data structures; `TypedDict` for JSON shapes (all keys required, `X | None` for nullable — no `NotRequired`, no `total=False`, no `dict[str, object]`/`dict[str, Any]`).
@@ -108,6 +122,20 @@ Architecture: thin `api/` handlers → `services/` business logic → `domain/` 
 - Only titles may be bold (700); outside of titles use semibold (600).
 - Render with real providers (theme + React Query) — single composition point: `AppProviders`.
 
+## Coding Style — Swift (iOS / macOS)
+
+Applies when a project adds a Swift app. Full rules: [instruction/reference/SWIFT_STYLE.md](instruction/reference/SWIFT_STYLE.md). Enforced summary:
+
+- Swift 6 language mode, `SWIFT_STRICT_CONCURRENCY: complete`, warnings as errors (compiler). App target defaults to `MainActor` isolation; packages stay nonisolated.
+- Format + lint: `swift format` with the repo-root `.swift-format` (ships with the toolchain), `--strict` (hook). No force unwrap, no `try!`, no implicitly unwrapped optionals (hook).
+- Banned (hook `swift-bans`): `print` (use `Logger`), `ObservableObject` / `@Published` (use `@Observable`), `DispatchQueue` (use async/await, actors), `@unchecked Sendable`, `NavigationView` (use `NavigationStack`), XCTest assertions in unit tests (use Swift Testing).
+- Layers: `<App>Core` package (pure value types, Foundation only) → `<App>Services` package (one `protocol` per capability, live + fake) → app target (SwiftUI views + `@Observable` view models) → one composition root that injects concretions.
+- `struct`/`enum` by default, `final class` otherwise, `actor` for shared mutable state; least access (`private` first).
+- SwiftUI: no business logic in `body`, `.task {}` for loading, design tokens in one file, String Catalog for text, accessibility label on every control, `#Preview` with fakes.
+- Secrets in the Keychain only; `PrivacyInfo.xcprivacy` shipped; SwiftPM only, exact pins, every dependency justified in the decisions log.
+- Tests: Swift Testing for unit/integration, XCTest only for UI tests; fakes over mocks; inject clocks; parallel-safe.
+- Xcode project generated by XcodeGen from `project.yml`; never hand-edit `project.pbxproj`.
+
 ## Testing
 
 Full rules and banned shapes: [instruction/reference/REFACTOR_AND_TESTING.md](instruction/reference/REFACTOR_AND_TESTING.md).
@@ -116,7 +144,7 @@ Full rules and banned shapes: [instruction/reference/REFACTOR_AND_TESTING.md](in
 - Backend: `TestClient` / real invocation. Frontend: render with real providers, assert user-facing DOM. CLI: `CliRunner.invoke` / `subprocess.run` only.
 - Priority: error paths and edge cases first, happy path second, regression test for every bug fix.
 - Coverage floor **80%** (CI-enforced); core logic 95%+, routes 90%+, services 85%+.
-- `just test` runs pytest + vitest — neither optional. Single test: `just test-backend -k <test>`.
+- `just test` runs pytest + vitest + the devops check-script tests — none optional. Single test: `just test-backend -k <test>`.
 
 ## Refactor Discipline
 
@@ -145,7 +173,7 @@ Full rules: [instruction/reference/REFACTOR_AND_TESTING.md](instruction/referenc
 
 ## Verification Checklist
 
-Pre-commit handles formatting, ruff, mypy, pyright, prettier, eslint, tsc, and the custom bans (sys.path mutation, future annotations, TYPE_CHECKING, member imports). Before a PR also verify:
+Pre-commit handles formatting, ruff, ty, prettier, eslint, tsc, swift-format (format + strict lint, `.swift` files only), and the custom checks (member imports, circular imports, Swift bans). Ruff also bans sys.path mutation, future annotations and TYPE_CHECKING (`TID251`), missing annotations (`ANN`), more than 7 arguments (`PLR0913`) and more than 50 statements per function (`PLR0915`). Before a PR also verify:
 
 - [ ] `just test` green; regression test included for bug fixes
 - [ ] No dead code, no unused imports; internal methods `_`-prefixed
@@ -195,4 +223,4 @@ These thoughts mean STOP — fix the root cause instead:
 
 ## Instructional Documentation
 
-`instruction/README.md` is the navigation entrypoint: role templates (`templates/`), coding profiles (`profiles/`), workflow guides (`guides/`), and reference rules (`reference/` — security patterns, audit checklists, agentic architectures, and the style/testing references linked above). `instruction/profiles/surapat/` is an example profile — replace or delete after bootstrapping.
+`instruction/README.md` is the navigation entrypoint: role templates (`templates/`), coding profiles (`profiles/`), workflow guides (`guides/`), and reference rules (`reference/` — security patterns, audit checklists, agentic architectures, and the style/testing references linked above). `instruction/profiles/surapat/` is an example profile — replace or delete after bootstrapping. Keep `instruction/` generic: personal or domain-specific content goes in `instruction/profiles/<name>/`. When a coding rule here changes, update the code in `projects/` that shows it.

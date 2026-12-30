@@ -26,8 +26,7 @@ Backend Quality Tooling
 ^^^^^^^^^^^^^^^^^^^^^^^
 
 * **Ruff** (lint + format)
-* **Mypy** (type checking)
-* **Pyright** (type checking)
+* **ty** (type checking)
 * **pytest** + **pytest-cov**
 * **pre-commit**
 
@@ -94,9 +93,9 @@ CI workflow: ``.github/workflows/ci.yml``
   - Next.js build
 * Backend job:
   - ``uv sync --all-groups --all-packages``
-  - Ruff lint + format check
-  - sys.path mutation guard check
-  - Import-style guard check (module imports only)
+  - Ruff lint + format check (includes the sys.path mutation ban)
+  - ty type check
+  - Import-style guard check (module imports only, no circular imports)
   - pytest
   - pytest with coverage + Codecov upload
 

@@ -21,8 +21,7 @@ Scope defaults to `all` unless specified: `$ARGUMENTS`
    **Backend:**
    ```bash
    just test-backend
-   PYTHONPATH=projects/backend uv run mypy projects/backend/package
-   uv run pyright projects/backend/package
+   uv run ty check
    uv run ruff format --check projects/backend
    ```
 

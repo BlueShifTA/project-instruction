@@ -91,7 +91,7 @@ Set these up to run automatically on every PR:
 
 pre-checks:
   - Linter (Prettier, ESLint, Black, etc.)
-  - Type checker (TypeScript, mypy)
+  - Type checker (TypeScript, ty)
   - Test suite (unit + integration)
   - Coverage check (80% minimum)
   - Security scan (pnpm audit, bandit)
