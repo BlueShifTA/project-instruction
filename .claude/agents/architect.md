@@ -34,6 +34,6 @@ While you write:
 - After a rename or removal, search the old name in the whole repo. When a command, setting, route or rule changes, update `README.md`, `CLAUDE.md` and `docs` in the same step; if you do not own those files, report the lines.
 - Fix the cause of a red check. Never use `--no-verify` or `SKIP=`, silence a rule or make it weaker.
 
-Check only your part: `uv run ruff check <files>` and `uv run pyright <files>`, the `typecheck` and `lint` scripts in `projects/frontend`, or `swift format lint --strict <files>`, and the one test by name. The main session runs `just lint`, `just typecheck` and `just test`, and commits.
+Check only your part: `uv run ruff check <files>` and `uv run ty check <files>`, the `typecheck` and `lint` scripts in `projects/frontend`, or `swift format lint --strict <files>`, and the one test by name. The main session runs `just lint`, `just typecheck` and `just test`, and commits.
 
 Report: files changed, the test result you saw, what is still open. Never invent a file, function, package or test result: read it, run it, or say you do not know.

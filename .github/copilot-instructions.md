@@ -7,7 +7,7 @@ This repository uses Python 3.13+ and TypeScript/React. For complete coding rule
 - Python 3.13 with modern syntax: `list[T]`, `dict[K, V]`, `X | None`
 - `@dataclass` for data structures, `Protocol` for interfaces
 - Ruff for linting/formatting (4-space indent, double quotes, 100 char line length)
-- Strict type annotations (pyright/mypy compatible)
+- Strict type annotations (checked by ty)
 - Async-first for all I/O operations
 - Same-dir relative imports, cross-module absolute imports, no parent-relative (`..`)
 - No lazy imports, no module-level global instances

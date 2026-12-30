@@ -8,12 +8,11 @@ dependencies = []
 
 [dependency-groups]
 dev = [
-    "mypy==2.3.0",
     "pre-commit~=4.6",
-    "pyright[nodejs]~=1.1",
     "pytest~=9.1",
     "pytest-cov~=7.1",
     "ruff==0.16.1",
+    "ty==1.5.0",
 ]
 test = [
     "pytest~=9.1",
@@ -58,6 +57,10 @@ select = [
     "LOG",   # logging best practices
     "DTZ",   # datetime timezone awareness
     "T20",   # ban print() in production code
+    "ANN",   # type annotations
+    "FAST",  # FastAPI idioms
+    "PLR0913", # too many arguments
+    "PLR0915", # too many statements
 ]
 ignore = [
     "E501",    # line too long (handled by formatter)
@@ -67,10 +70,21 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 # Dev tooling scripts: print() is the user interface
 "devops/*.py" = ["T201"]
+# Sphinx config adds the backend to sys.path so autodoc can import it
+"docs/conf.py" = ["TID251"]
+
+[tool.ruff.lint.pylint]
+max-args = 7
+max-statements = 50
 
 [tool.ruff.lint.flake8-tidy-imports]
 # Ban parent-relative imports (from ..x). Same-directory relative imports (from .x) are allowed.
 ban-relative-imports = "parents"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"sys.path".msg = "Do not mutate sys.path in source: install the package (editable) or set PYTHONPATH in tooling."
+"__future__.annotations".msg = "Python 3.14 is the baseline: drop the import and use native syntax (list[str] | None)."
+"typing.TYPE_CHECKING".msg = "TYPE_CHECKING hides import cycles: move shared types to a leaf module both sides import."
 
 [tool.ruff.format]
 quote-style = "double"
@@ -78,18 +92,15 @@ indent-style = "space"
 docstring-code-format = true
 
 
-[tool.pyright]
-include = ["projects"]
-exclude = [
-    "**/__pycache__",
-    "**/node_modules",
-    "**/.venv",
-    ".venv",
-]
-pythonVersion = "3.14"
-typeCheckingMode = "standard"
-reportMissingImports = true
-reportMissingTypeStubs = false
+[tool.ty.src]
+include = ["projects/backend", "devops"]
+
+[tool.ty.environment]
+root = ["projects/backend", "."]
+
+[tool.ty.rules]
+missing-type-argument = "error"
+unsound-return = "error"
 
 [tool.pytest.ini_options]
 testpaths = ["projects/backend/tests"]

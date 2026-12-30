@@ -53,7 +53,7 @@ All automation via `just` — run `just --list` for the full set.
 | `just test` | Backend (pytest) + frontend (vitest) + devops check-script tests |
 | `just lint` | Whole-repo pre-commit run (format, lint, typecheck, custom checks) |
 | `just format` | Auto-fix formatting (ruff + prettier + eslint) |
-| `just typecheck` | mypy + pyright + tsc |
+| `just typecheck` | ty + tsc |
 | `just run-ci` | Mirror GitHub Actions CI locally (coverage gate 80%) |
 | `just generate-frontend-types` | Regenerate Orval API client |
 | `just setup` | One-shot scaffold: bootstrap + install + checklist |

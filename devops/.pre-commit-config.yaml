@@ -35,15 +35,9 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
-      - id: backend-mypy
-        name: backend-mypy
-        entry: bash -c 'PYTHONPATH=projects/backend uv run mypy projects/backend/package'
-        language: system
-        pass_filenames: false
-        always_run: true
-      - id: backend-pyright
-        name: backend-pyright
-        entry: bash -c 'uv run pyright projects/backend/package'
+      - id: ty
+        name: ty
+        entry: bash -c 'uv run ty check'
         language: system
         pass_filenames: false
         always_run: true
@@ -68,24 +62,6 @@ repos:
       - id: module-imports-only
         name: module-imports-only
         entry: bash -c 'uv run python devops/check_import_style.py'
-        language: system
-        pass_filenames: false
-        always_run: true
-      - id: no-sys-path-mutation
-        name: no-sys-path-mutation
-        entry: bash -c 'uv run python devops/check_no_sys_path_mutation.py'
-        language: system
-        pass_filenames: false
-        always_run: true
-      - id: no-future-annotations
-        name: no-future-annotations
-        entry: bash -c 'uv run python devops/check_no_future_annotations.py'
-        language: system
-        pass_filenames: false
-        always_run: true
-      - id: no-type-checking-blocks
-        name: no-type-checking-blocks
-        entry: bash -c 'uv run python devops/check_no_type_checking.py'
         language: system
         pass_filenames: false
         always_run: true

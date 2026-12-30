@@ -92,8 +92,7 @@ uv run ruff check --fix .
 
 ### 4. QA Phase
 ```bash
-uv run pyright
-uv run mypy -- .
+uv run ty check
 uv run pytest tests -k test_camera_retry
 uv run pre-commit run --all-files
 git commit -m "Add retry logic to camera capture with regression test"

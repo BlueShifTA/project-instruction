@@ -14,7 +14,7 @@ install:
 [doc("Delete local dev artifacts (deps, build outputs, tool caches). Restore with just install")]
 [group('install')]
 clean:
-  rm -rf .venv .mypy_cache .ruff_cache .pytest_cache .coverage htmlcov .pnpm-store
+  rm -rf .venv .ruff_cache .pytest_cache .coverage htmlcov .pnpm-store
   rm -rf projects/frontend/node_modules projects/frontend/.next projects/frontend/coverage projects/frontend/tsconfig.tsbuildinfo
 
 [group('run')]
@@ -59,8 +59,7 @@ format:
 
 [group('lint')]
 typecheck:
-  PYTHONPATH=projects/backend uv run mypy projects/backend/package
-  uv run pyright projects/backend/package
+  uv run ty check
   cd projects/frontend && pnpm run typecheck
 
 [doc("The CI pipeline (GitHub Actions runs exactly this): pre-commit gate + tests + frontend build")]

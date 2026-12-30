@@ -585,8 +585,7 @@ uv run ruff format .
 uv run ruff check --fix .
 
 # Type check
-uv run pyright
-uv run mypy .
+uv run ty check
 
 # Run tests
 uv run pytest tests

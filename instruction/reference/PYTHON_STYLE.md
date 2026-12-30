@@ -67,6 +67,14 @@ Modules that export functions, constants, or pre-built objects (a `router`, an `
 
 All imports must be at the top of the file. Never import inside functions, methods, `if` blocks, `if TYPE_CHECKING` blocks, or any other conditional/deferred context.
 
+## No circular imports
+
+Two modules must never import each other, directly or through a chain. The `module-imports-only` hook follows the import graph and fails on every cycle. Fix a cycle by moving the shared code into a leaf module that both sides import.
+
+## Function size
+
+A function takes at most 7 arguments (`PLR0913`) and holds at most 50 statements (`PLR0915`). Group related arguments in a dataclass; split a long function into named steps.
+
 ## No wildcard imports
 
 `from foo import *` is banned. Every import must name its symbols explicitly. Wildcard imports hide the source of names, break `grep`-based navigation, and cause spurious shadowing when the upstream module adds new exports.
@@ -166,7 +174,7 @@ class ProcessResult:
 
 ## TypedDict rules — JSON shape discipline
 
-For JSON-shaped data that must remain a `dict` (API responses, request payloads, config files, cross-process messages), use a named `TypedDict` — never `dict[str, object]`, `dict[str, Any]`, or `Mapping[str, object]`. A named TypedDict gives pyright a real shape to check; `dict[str, object]` gives it nothing.
+For JSON-shaped data that must remain a `dict` (API responses, request payloads, config files, cross-process messages), use a named `TypedDict` — never `dict[str, object]`, `dict[str, Any]`, or `Mapping[str, object]`. A named TypedDict gives ty a real shape to check; `dict[str, object]` gives it nothing.
 
 **Every TypedDict field is key-required.** Fields that may be null use `X | None` as the value type — the KEY is always present, the VALUE may be null. Callers read them via `.get()` or `isinstance`-narrow.
 
@@ -200,7 +208,7 @@ class Foo(TypedDict, total=False):  # BANNED
     always: str
 ```
 
-**Construct TypedDicts via the constructor, not cast-from-dict-literal.** The constructor form forces pyright to verify every required field is provided; `cast` is a type lie that can silently omit fields.
+**Construct TypedDicts via the constructor, not cast-from-dict-literal.** The constructor form forces ty to verify every required field is provided; `cast` is a type lie that can silently omit fields.
 
 ```python
 # CORRECT — constructor; every required field spelled out

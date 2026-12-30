@@ -152,7 +152,7 @@ Iterations: 15
 
 ```bash
 /autoresearch:fix
-Target: pytest tests/ && ruff check src/ && mypy src/
+Target: pytest tests/ && ruff check src/ && ty check src/
 Iterations: unlimited (stops when 0 errors)
 
 # What it does:

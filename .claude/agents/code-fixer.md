@@ -35,7 +35,7 @@ You fix a single assigned workstream of issues. You edit **only the files listed
 ## Tools to prefer
 
 - Use the Grep/Glob tools for search, not Bash `grep`/`find`.
-- After editing, check only your own files: `uv run ruff check <files>` and `uv run pyright <files>`, the `typecheck` and `lint` scripts in `projects/frontend`, or `swift format lint --strict <files>`. Run one test by name when you can. The main session runs `just lint`, `just typecheck` and `just test`: they rewrite files and disturb agents working beside you.
+- After editing, check only your own files: `uv run ruff check <files>` and `uv run ty check <files>`, the `typecheck` and `lint` scripts in `projects/frontend`, or `swift format lint --strict <files>`. Run one test by name when you can. The main session runs `just lint`, `just typecheck` and `just test`: they rewrite files and disturb agents working beside you.
 - Never use `--no-verify` or `SKIP=<hook>` to bypass failures — fix the root cause.
 
 ## Coding rules (enforced)

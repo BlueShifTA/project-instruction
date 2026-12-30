@@ -25,7 +25,7 @@ All commands via `just` — `just --list`. Install: `just install`. Delete deps/
 | Single backend test | `just test-backend -k <test>` |
 | Format (ruff + prettier + eslint --fix) | `just format` |
 | Lint everything (whole-repo pre-commit) | `just lint` |
-| Typecheck (mypy + pyright + tsc) | `just typecheck` |
+| Typecheck (ty + tsc) | `just typecheck` |
 | Mirror GitHub CI locally | `just run-ci` |
 | Regenerate frontend API client (backend must run) | `just generate-frontend-types` |
 | Tag + push release (empty = auto patch bump) | `just create-version [X.Y.Z]` |
@@ -97,7 +97,7 @@ Every loop uses the four agents in `.claude/agents`, all on Sonnet. No general a
 Full rules: [instruction/reference/PYTHON_STYLE.md](instruction/reference/PYTHON_STYLE.md). Enforced summary:
 
 - `snake_case` functions/vars, `PascalCase` classes, `CONSTANT_CASE` module constants, `_private` prefix for internal.
-- All imports at module top. No lazy/wildcard imports, no `from __future__ import annotations`, no `if TYPE_CHECKING:` blocks (all three hook-enforced). Module imports for **everything** — stdlib, third-party, own packages (`import typing`, `import fastapi`, `import collections.abc as cabc`, `import package.domain.models as pdm`, `import pandas as pd`) — never `from X import Y`; the only exception is relative imports within the same directory (`from .example import router`); no `from ..`. Hook-enforced by `module-imports-only`.
+- All imports at module top. No lazy/wildcard imports, no `from __future__ import annotations`, no `if TYPE_CHECKING:` blocks (all three hook-enforced). Module imports for **everything** — stdlib, third-party, own packages (`import typing`, `import fastapi`, `import collections.abc as cabc`, `import package.domain.models as pdm`, `import pandas as pd`) — never `from X import Y`; the only exception is relative imports within the same directory (`from .example import router`); no `from ..`. Hook-enforced by `module-imports-only`, which also rejects circular imports.
 - Same-directory imports that pull in a **class** come from a private module: `from ._models import ExampleEchoRequest`, not `from .models import …`. The class is the public surface, not the file holding it. Modules exporting functions/objects (`from .main import app, create_app`) keep plain names.
 - Type-annotate every `__init__` parameter and attribute; return `-> None`. No `Any` unless justified.
 - `@dataclass` for data structures; `TypedDict` for JSON shapes (all keys required, `X | None` for nullable — no `NotRequired`, no `total=False`, no `dict[str, object]`/`dict[str, Any]`).
@@ -173,7 +173,7 @@ Full rules: [instruction/reference/REFACTOR_AND_TESTING.md](instruction/referenc
 
 ## Verification Checklist
 
-Pre-commit handles formatting, ruff, mypy, pyright, prettier, eslint, tsc, swift-format (format + strict lint, `.swift` files only), and the custom bans (sys.path mutation, future annotations, TYPE_CHECKING, member imports, Swift bans). Before a PR also verify:
+Pre-commit handles formatting, ruff, ty, prettier, eslint, tsc, swift-format (format + strict lint, `.swift` files only), and the custom checks (member imports, circular imports, Swift bans). Ruff also bans sys.path mutation, future annotations and TYPE_CHECKING (`TID251`), missing annotations (`ANN`), more than 7 arguments (`PLR0913`) and more than 50 statements per function (`PLR0915`). Before a PR also verify:
 
 - [ ] `just test` green; regression test included for bug fixes
 - [ ] No dead code, no unused imports; internal methods `_`-prefixed
